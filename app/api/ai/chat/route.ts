@@ -1,4 +1,4 @@
-import { openai } from "@ai-sdk/openai";
+import { createOpenAI } from "@ai-sdk/openai";
 import { streamText, UIMessage, convertToModelMessages, stepCountIs } from "ai";
 
 import { createSystemPrompt, type Mode } from "@/server/ai/system-prompt";
@@ -13,7 +13,15 @@ export const maxDuration = 45;
 
 export async function POST(req: Request) {
   const { messages }: { messages: UIMessage[] } = await req.json();
-  const model = "gpt-4o-mini";
+  const model = process.env.NEXT_PUBLIC_AI_MODEL;
+  if (!model) {
+    throw new Error(
+      "NEXT_PUBLIC_AI_MODEL env var has to be set of AI functionality",
+    );
+  }
+  const baseURL = process.env.NEXT_POUBLIC_AI_BASE_URL;
+  const openai = createOpenAI({ baseURL });
+
   const mode =
     (req.headers.get("x-ff-mode")?.toLowerCase() as Mode) ?? "advisory";
   const conversationId = req.headers.get("x-ff-conversation-id") ?? undefined;
